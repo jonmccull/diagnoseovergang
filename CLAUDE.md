@@ -47,8 +47,6 @@ current state and open threads.
 
 - **Feature branch + PR; Jon merges.** Merge to `main` deploys to production
   via GitHub Actions. Never push directly to `main`.
-  Exception: commits that touch only `briefs/` (session briefs, the find-skills
-  `reviewed.md` cursor) go straight to `main`; `deploy.yml` ignores `briefs/**`.
 - Deploys, remote D1 migrations, and `wrangler secret put` against production
   need Jon's explicit ok in-session — the normal ship path is CI-on-merge.
 - Before opening a PR: `npm run typecheck` and `npm run build` must pass; for
@@ -63,7 +61,6 @@ current state and open threads.
 At the natural conclusion of a task, **offer** these — surface them as options,
 don't run them unprompted:
 
-- `/session-brief` — capture a structured snapshot of the session.
 - `/refactor-sweep` — surface any refactor / improvement candidates noticed
   during the work.
 - This project is mirrored as a **pointer stub** in Jon's Obsidian second-brain

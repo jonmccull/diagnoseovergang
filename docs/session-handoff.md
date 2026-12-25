@@ -1,6 +1,6 @@
 # Session handoff — current state & one-time context
 
-Last updated: 2026-10-17 (canonical site moved to diagnoseovergang.no, verified in production). This file carries
+Last updated: 2026-12-25 (audit before the resource is shown to clinicians; see "Audit 2026-12-25" below). This file carries
 decisions and state that are NOT in the briefs. Update it when a session
 materially changes project state; keep it current-state-only (no history log).
 
@@ -39,8 +39,9 @@ materially changes project state; keep it current-state-only (no history log).
   ground, hairlines, lime as the one light, both themes, with a dark/light
   toggle in the bar. No functional change. PR #12 lists the judgment calls
   and the kit gaps it found.
-- **Not built yet:** milestone 8 (Vitest unit + Playwright e2e for the three
-  islands incl. feedback, a11y pass, README).
+- **Milestone 8 is started, not finished:** PR #33 adds Vitest unit tests for
+  the worker and `describe()`. Still to build: tests for the three islands,
+  Playwright e2e incl. feedback, and the a11y pass.
 - CI: push to `main` → GitHub Actions builds and deploys both targets
   (secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` are set; pipeline
   verified green).
@@ -61,26 +62,57 @@ materially changes project state; keep it current-state-only (no history log).
    **SEO:** `site` in `astro.config.mjs` is the one place canonical, Open
    Graph, sitemap and robots.txt read the origin from. Still open: verify the
    domain in Google Search Console + Bing and submit `/sitemap.xml`.
-3. **Amendment 02 (public-repo gate) is queued, NOT started.** Do not begin it
-   until Jon explicitly says the pause point is reached. When he does: §A–§D in
-   order; if the §D history scrub finds any secret or real feedback data, STOP
-   and report to Jon before rewriting history or rotating anything; Jon flips
-   repo visibility manually himself. (Two §C items were pulled forward with
-   Jon's ok: briefs moved into `docs/`, and CODEOWNERS added.)
-   **Post-flip step:** enable branch protection on `main` (require PR +
-   code-owner review, `enforce_admins: true`) — attempted 2026-07-22 but
-   GitHub requires Pro for protection on private repos, so it must wait until
-   the repo is public. Until then the no-direct-push rule in CLAUDE.md is
-   convention, not enforced.
+3. **Amendment 02 (public-repo gate): §A–§C done (PR #15, 2026-10-16) and the
+   repo is public.** Two things are still open. (a) Whether the §D history
+   scrub was run before the flip is not recorded anywhere in the repo; GitHub
+   secret scanning shows no open alerts (2026-12-25). (b) **Branch protection
+   on `main` is not enabled** and there are no rulesets, so the no-direct-push
+   rule in CLAUDE.md is still convention only. When enabling it: require a PR
+   and the `build` check. Do NOT require an approving review while Jon is the
+   only maintainer and PRs are opened from his account: GitHub does not let an
+   author approve their own PR, so every PR would be stuck.
 4. **Tier 1 clinician pass (A.5.2):** Vegard has not yet been asked to skim
    the Tier 1 entries. Entries stay `draft` until Jon actions this.
 5. **Release pin:** `2025-01` confirmed working across all served codes.
    Upgrading the release is a deliberate, standalone change (footer shows it).
-6. **Front-page copy still PD-scoped.** `SITE_TAGLINE` + the index intro say
-   "for personlighetsforstyrrelser", but scope is now all of Chapter 06.
-   Surfaced during the milestone-7 pass — accuracy, not a compliance guardrail.
-   Reword `SITE_TAGLINE` in `src/config.ts` (+ the index.astro intro) when you
-   settle final naming.
+6. ~~Front-page copy still PD-scoped.~~ Resolved: `SITE_TAGLINE` and the index
+   intro now say "psykiske lidelser" (checked 2026-12-25).
+
+## Audit 2026-12-25
+
+Run because the resource is about to be shown to mental health professionals
+in a public-service setting. Live checks that day: build and typecheck pass,
+the nightly pre-warm refreshed all 76 codes at 03:00 UTC, out-of-scope codes
+404, foreign origins get no CORS header, www and pages.dev 301 to the apex.
+
+Opened from it (delete each line when its PR merges or its issue closes):
+
+- PR #29: dependency security updates (27 advisories to 9) + Dependabot config.
+- PR #30: actions on Node 24 majors, read-only workflow token (closes #9).
+- PR #31: feedback dialog works with keyboard and touch selection; Escape and
+  focus handling.
+- PR #32: `public/_headers` with CSP, HSTS, frame and permissions policy.
+- PR #33: first Vitest suite (34 tests) and two feedback hardening fixes;
+  starts milestone 8. Stacked on #29.
+- PR #35 (draft): privacy page names Cloudflare, Turnstile and Google Fonts,
+  and says what is kept after anonymisation.
+- Issue #28: Astro 7 and Zod 4 upgrades (the last 9 advisories).
+- Issue #34: self-host the fonts instead of Google Fonts.
+
+Found and still open, owner Jon:
+
+- **No entry cites a source.** The schema has `sources` and `EntryContent`
+  renders a "Kilder" list, but 0 of 37 entries use it. Together with thread 4
+  (all entries `draft`) this is the gap a clinician will notice first.
+- **"Data behandles innenfor EU/EØS-jurisdiksjon"** on `/personvern/` is not
+  backed by anything in the repo. Check the D1 database's jurisdiction
+  (`npx wrangler d1 info diagnoseovergang-feedback`).
+- **"… eller ved pilotens slutt"** on `/personvern/`: no code does this. Ending
+  the pilot means running the anonymising UPDATE by hand.
+- **Dependabot alerts are off** in the repo settings (the config in PR #29 only
+  drives update PRs).
+- Not changed, noted: the rate limit is a non-atomic KV counter that runs after
+  Turnstile, as the brief's pipeline order specifies.
 
 ## In-chat decisions not recorded in the briefs
 
