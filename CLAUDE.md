@@ -51,7 +51,7 @@ current state and open threads.
   `reviewed.md` cursor) go straight to `main`; `deploy.yml` ignores `briefs/**`.
 - Deploys, remote D1 migrations, and `wrangler secret put` against production
   need Jon's explicit ok in-session — the normal ship path is CI-on-merge.
-- Before opening a PR: `npm run typecheck` and `npm run build` must pass; for
+- Before opening a PR: `npm run typecheck`, `npm test` and `npm run build` must pass; for
   worker changes, exercise the route via local `wrangler dev` + curl; for UI
   changes, verify in a browser (DOM assertions — see handoff for the
   screenshot quirk).

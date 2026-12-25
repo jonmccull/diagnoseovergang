@@ -25,7 +25,8 @@ export const ROLE_LABELS: Record<(typeof FEEDBACK_ROLES)[number], string> = {
 // POST /api/feedback body (brief §9.2/§9.4). Lengths enforced here so oversized
 // payloads are rejected at validation. Consent must be literally true.
 export const FeedbackPayload = z.object({
-  entryId: z.string().min(1).max(200),
+  // An entry id is its content filename (src/content/pd/<id>.json): a slug.
+  entryId: z.string().regex(/^[a-z0-9-]{1,100}$/),
   field: z.string().max(100).nullable().optional(),
   selectedText: z.string().max(500).nullable().optional(),
   contextPrefix: z.string().max(200).nullable().optional(),
