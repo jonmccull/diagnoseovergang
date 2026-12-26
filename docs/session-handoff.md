@@ -137,8 +137,8 @@ Found and still open, owner Jon:
   idempotency marker) and deliberately preserves the owner's triage `status`.
 - **§9.1 guard:** selections inside `[data-source="who"]` elements never get
   the feedback affordance, even nested in editorial blocks.
-- `PD_CODES` in `schema/icd.ts` is legacy §7.4 documentation only — runtime
-  scope/pre-warm both read the generated `schema/derived-codes.json`.
+- Runtime scope and pre-warm both read the generated
+  `schema/derived-codes.json`; the old hand-kept `PD_CODES` list is gone.
 - Production `IP_HASH_SALT` differs from dev (regenerated at deploy,
   2026-07-22).
 - `.env.production` is committed deliberately: it contains only the public
