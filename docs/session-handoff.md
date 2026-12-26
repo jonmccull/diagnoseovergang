@@ -39,8 +39,8 @@ materially changes project state; keep it current-state-only (no history log).
   ground, hairlines, lime as the one light, both themes, with a dark/light
   toggle in the bar. No functional change. PR #12 lists the judgment calls
   and the kit gaps it found.
-- **Milestone 8 is started, not finished:** PR #33 adds Vitest unit tests for
-  the worker and `describe()`. Still to build: tests for the three islands,
+- **Milestone 8 is started, not finished:** Vitest unit tests cover the worker
+  and `describe()` (#33). Still to build: tests for the three islands,
   Playwright e2e incl. feedback, and the a11y pass.
 - CI: push to `main` → GitHub Actions builds and deploys both targets
   (secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` are set; pipeline
@@ -85,19 +85,25 @@ in a public-service setting. Live checks that day: build and typecheck pass,
 the nightly pre-warm refreshed all 76 codes at 03:00 UTC, out-of-scope codes
 404, foreign origins get no CORS header, www and pages.dev 301 to the apex.
 
-Opened from it (delete each line when its PR merges or its issue closes):
+Merged and deployed 2026-12-26 (each verified on the live site or by its
+Deploy run):
 
-- PR #29: dependency security updates (27 advisories to 9) + Dependabot config.
-- PR #30: actions on Node 24 majors, read-only workflow token (closes #9).
-- PR #31: feedback dialog works with keyboard and touch selection; Escape and
-  focus handling.
-- PR #32: `public/_headers` with CSP, HSTS, frame and permissions policy.
-- PR #33: first Vitest suite (34 tests) and two feedback hardening fixes;
-  starts milestone 8. Stacked on #29.
-- PR #35 (draft): privacy page names Cloudflare, Turnstile and Google Fonts,
-  and says what is kept after anonymisation.
-- Issue #28: Astro 7 and Zod 4 upgrades (the last 9 advisories).
-- Issue #34: self-host the fonts instead of Google Fonts.
+- Dependency security updates, 27 advisories to 9, and a Dependabot config
+  (#29). Actions on Node 24 majors with a read-only workflow token (#30).
+- The feedback button appears for keyboard and touch selection; the dialog has
+  Escape and focus handling (#31).
+- `public/_headers`: CSP, HSTS, frame and permissions policy (#32). **A new
+  origin (script, font, API) must be added there or the browser blocks it;**
+  `connect-src` must change together with `PUBLIC_API_BASE`.
+- First Vitest suite, 34 tests, run in CI and before deploy (`npm test`), plus
+  two feedback fixes: the body size cap no longer trusts Content-Length, and
+  `entryId` must be a slug (#33).
+- `/personvern/` names Cloudflare, Turnstile and Google Fonts and says the
+  comment is kept after anonymisation (#35).
+
+Open issues from it: #28 (Astro 7 and Zod 4, the last 9 advisories) and #34
+(self-host the fonts instead of Google Fonts; a departure from the kit, so
+Jon's call).
 
 Found and still open, owner Jon:
 
@@ -109,8 +115,8 @@ Found and still open, owner Jon:
   (`npx wrangler d1 info diagnoseovergang-feedback`).
 - **"… eller ved pilotens slutt"** on `/personvern/`: no code does this. Ending
   the pilot means running the anonymising UPDATE by hand.
-- **Dependabot alerts are off** in the repo settings (the config in PR #29 only
-  drives update PRs).
+- **Dependabot alerts are off** in the repo settings (`.github/dependabot.yml`
+  only drives update PRs).
 - Not changed, noted: the rate limit is a non-atomic KV counter that runs after
   Turnstile, as the brief's pipeline order specifies.
 
