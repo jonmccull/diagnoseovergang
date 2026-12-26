@@ -15,6 +15,7 @@
     "preview": "astro preview",
     "pretypecheck": "node scripts/derive-codes.mjs",
     "typecheck": "astro check && npm run typecheck --workspace worker",
+    "test": "vitest run",
     "deploy:pages": "npm run build && wrangler pages deploy",
     "deploy:worker": "node scripts/derive-codes.mjs && npm run deploy --workspace worker"
   },
@@ -32,6 +33,7 @@
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.7.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.20.0"
   }
 }

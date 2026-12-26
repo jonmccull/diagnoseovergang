@@ -107,8 +107,8 @@ oppføringer i kapittel 06. Innholds-PR-er må:
 - aldri lagre offisielle ICD-11-titler eller ta inn ordrett WHO-tekst, bare
   koder; titlene hentes live fra workeren.
 
-**Kode:** vanlig PR-flyt mot `main`. `npm run typecheck` og `npm run build`
-skal passere. Alle PR-er krever gjennomgang fra eieren
+**Kode:** vanlig PR-flyt mot `main`. `npm run typecheck`, `npm test` og
+`npm run build` skal passere. Alle PR-er krever gjennomgang fra eieren
 ([.github/CODEOWNERS](.github/CODEOWNERS)); det er det eneste menneskelige
 kontrollpunktet før innhold publiseres. Sikkerhetsproblemer meldes privat, se
 [SECURITY.md](SECURITY.md).
