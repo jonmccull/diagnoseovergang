@@ -12,6 +12,10 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # 0.9.10+ fails `astro check` against Astro 5 (convertToTsx is not a
+      # function). Remove this with the Astro 7 upgrade (#28).
+      - dependency-name: "@astrojs/check"
   - package-ecosystem: github-actions
     directory: /
     schedule:

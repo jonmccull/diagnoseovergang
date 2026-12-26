@@ -3,9 +3,11 @@ name: Deploy
 on:
   push:
     branches: [main]
-    # Brief and find-skills cursor commits land on main directly; they change no site code.
+    # Docs change no site code, so they do not deploy. (briefs/ is retired history.)
     paths-ignore:
       - 'briefs/**'
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
 
 # The job only reads the repo; deploys authenticate with the Cloudflare token.

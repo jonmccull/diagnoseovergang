@@ -90,7 +90,7 @@ const hasCodes = (d.icd10?.length ?? 0) > 0 || (d.icd11?.length ?? 0) > 0;
     }
 
     {
-      d.sources?.length && (
+      d.sources && d.sources.length > 0 && (
         <section class="mt-5 max-w-prose">
           <Sub class="title text-ink">Kilder</Sub>
           <ul class="mt-2 list-disc pl-5 text-ink-secondary">
