@@ -1,0 +1,13 @@
+# Response headers for every page (Cloudflare Pages reads this file from the build output).
+#
+# Content-Security-Policy lists every origin the site loads from. If you add one, add it here:
+#   script-src / frame-src  challenges.cloudflare.com   Turnstile in the feedback dialog
+#   style-src / font-src    Google Fonts                 the Foundations kit's one font link
+#   connect-src             the API worker               must match PUBLIC_API_BASE in .env.production
+# 'unsafe-inline' stays for scripts and styles: Astro hydrates islands with inline scripts, the
+# theme is set by an inline script before first paint, and React writes inline style attributes.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://diagnoseovergang-api.hey-697.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
