@@ -15,15 +15,21 @@ feedback.post("/", async (c) => {
   const ip = c.req.header("CF-Connecting-IP") ?? "0.0.0.0";
   const ipHash = await hashIp(ip, c.env.IP_HASH_SALT);
 
-  // Reject oversized payloads before parsing.
+  // Reject oversized payloads before parsing. Content-Length is the cheap
+  // first check; the byte count of the body is the one that cannot be skipped
+  // by leaving the header out.
   const len = Number(c.req.header("Content-Length") ?? 0);
   if (len > MAX_BODY_BYTES) {
+    return c.json({ error: "payload_too_large" }, 413);
+  }
+  const body = await c.req.text();
+  if (new TextEncoder().encode(body).length > MAX_BODY_BYTES) {
     return c.json({ error: "payload_too_large" }, 413);
   }
 
   let raw: unknown;
   try {
-    raw = await c.req.json();
+    raw = JSON.parse(body);
   } catch {
     return c.json({ error: "invalid_json" }, 400);
   }

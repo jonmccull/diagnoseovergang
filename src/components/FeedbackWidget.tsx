@@ -67,7 +67,7 @@ export function FeedbackWidget() {
 
   // ── Selection detection within editorial blocks ──────────────────────────
   useEffect(() => {
-    const onMouseUp = () => {
+    const readSelection = () => {
       if (open) return;
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
@@ -135,10 +135,22 @@ export function FeedbackWidget() {
       setOpen(true);
     };
 
-    document.addEventListener("mouseup", onMouseUp);
+    // A selection can be made with the mouse, the keyboard (Shift + arrows) or
+    // touch handles. mouseup covers the first; selectionchange covers the other
+    // two, debounced so the button appears once the selection settles.
+    let timer: number | undefined;
+    const onSelectionChange = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(readSelection, 300);
+    };
+
+    document.addEventListener("mouseup", readSelection);
+    document.addEventListener("selectionchange", onSelectionChange);
     document.addEventListener("click", onEntryTrigger);
     return () => {
-      document.removeEventListener("mouseup", onMouseUp);
+      window.clearTimeout(timer);
+      document.removeEventListener("mouseup", readSelection);
+      document.removeEventListener("selectionchange", onSelectionChange);
       document.removeEventListener("click", onEntryTrigger);
     };
   }, [open]);
@@ -148,6 +160,8 @@ export function FeedbackWidget() {
       {floatPos && anchor && !open && (
         <button
           type="button"
+          // Keep the text selection when the button is pressed.
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => setOpen(true)}
           style={{
             position: "fixed",
@@ -190,6 +204,40 @@ function FeedbackDialog({
   const [error, setError] = useState<string | null>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
+
+  // Modal behaviour: focus moves into the dialog when it opens and returns to
+  // where it was when it closes.
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    commentRef.current?.focus();
+    return () => previous?.focus?.();
+  }, []);
+
+  // Escape closes; Tab stays inside the dialog. The Turnstile iframe is left
+  // out of the query on purpose: the browser tabs through it by itself.
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key !== "Tab" || !panelRef.current) return;
+    const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+      "button:not([disabled]), textarea, input, select, a[href]"
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 
   // Render Turnstile explicitly when the dialog mounts.
   useEffect(() => {
@@ -260,8 +308,9 @@ function FeedbackDialog({
       aria-labelledby="feedback-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ground/80 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
+      onKeyDown={onKeyDown}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-hairline bg-ground p-6">
+      <div ref={panelRef} className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-hairline bg-ground p-6">
         <div className="mb-3 flex items-start justify-between">
           <h2 id="feedback-title" className="title text-ink">
             Foreslå en endring
@@ -309,6 +358,7 @@ function FeedbackDialog({
             </label>
             <textarea
               id="fb-comment"
+              ref={commentRef}
               required
               maxLength={2000}
               rows={4}
