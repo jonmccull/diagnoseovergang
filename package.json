@@ -20,7 +20,7 @@
     "deploy:worker": "node scripts/derive-codes.mjs && npm run deploy --workspace worker"
   },
   "dependencies": {
-    "@astrojs/react": "^4.2.0",
+    "@astrojs/react": "^7.1.11",
     "astro": "^5.7.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
